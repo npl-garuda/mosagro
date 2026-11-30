@@ -109,7 +109,7 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 
 - `php artisan storage:link` → `/storage/...`
 - Товары: `products/`; документы: `documents/`; партнёры: `partners/`; публичные файлы сайта: `public/files/`, `public/images/`
-- Логотип витрины: `public/images/logo.png` (цветной и в шапке, и в подвале)
+- Логотип витрины: `public/images/logo.png` (цветной и в шапке, и в подвале; desktop шапка - высота 72px на всю полосу меню)
 
 ## Админка Filament
 

@@ -1934,6 +1934,14 @@ html.lightbox-open body {
   .nav-desktop { display: flex; }
   .btn-header { display: inline-flex; }
   .burger { display: none; }
+  .header-inner {
+    padding-top: 0;
+    padding-bottom: 0;
+    min-height: 72px;
+  }
+  .brand img {
+    height: 72px;
+  }
   .hero-first {
     min-height: 28rem;
     padding: 3.5rem 0 2.25rem;
