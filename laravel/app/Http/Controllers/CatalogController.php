@@ -12,11 +12,18 @@ class CatalogController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
         $products = Product::query()
-            ->with(['brand', 'categories', 'packagings', 'documents', 'images'])
+            ->with(['categories', 'packagings', 'images'])
             ->where('is_active', true)
-            ->when($q !== '', fn ($query) => $query->where('name', 'like', '%'.$q.'%'))
-            ->orderBy('sort')
-            ->orderBy('name')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where('name', 'like', '%'.$q.'%')
+                    ->orderByRaw(
+                        'CASE WHEN name = ? THEN 0 WHEN name LIKE ? THEN 1 ELSE 2 END',
+                        [$q, $q.'%']
+                    )
+                    ->orderBy('name');
+            }, function ($query) {
+                $query->orderBy('sort')->orderBy('name');
+            })
             ->paginate(24)
             ->withQueryString();
         $emptyMessage = $q !== ''
@@ -50,7 +57,7 @@ class CatalogController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
         $products = $categoryModel->products()
-            ->with(['brand', 'categories', 'packagings', 'documents', 'images'])
+            ->with(['categories', 'packagings', 'images'])
             ->where('products.is_active', true)
             ->orderBy('products.sort')
             ->orderBy('products.name')

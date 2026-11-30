@@ -9,18 +9,22 @@
             <a href="{{ route('home') }}">Главная</a> / <span class="here">Документы</span>
         </nav>
         <h1>Документы на препараты для сада и фермы</h1>
-        <ul class="docs-sections">
-            @forelse($sections as $section)
-                <li>
-                    <a class="docs-section-link" href="{{ route('documents.section', $section->slug) }}">
-                        <span class="docs-section-name">{{ $section->name }}</span>
-                        <svg class="docs-section-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.2 5.6 L8 10.4 L12.8 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </a>
-                </li>
-            @empty
-                <li class="muted">Разделы документов скоро появятся.</li>
-            @endforelse
-        </ul>
+        @include('documents._search', [
+            'searchQuery' => $searchQuery ?? '',
+            'searchAction' => route('documents.index'),
+        ])
+        <div id="docs-results" data-docs-results aria-live="polite">
+            @include('documents._results', [
+                'mode' => 'index',
+                'q' => $searchQuery ?? '',
+                'sections' => $sections,
+                'documentGroups' => $documentGroups ?? collect(),
+                'emptyMessage' => $emptyMessage ?? 'Разделы документов скоро появятся.',
+            ])
+        </div>
     </div>
 </section>
 @endsection
+@push('scripts')
+<script src="{{ asset('js/documents-search.js') }}" defer></script>
+@endpush

@@ -6,6 +6,14 @@ use Illuminate\Support\Facades\Storage;
 class ProductImage extends Model
 {
     protected $fillable = ['product_id', 'path', 'is_primary', 'sort'];
+    protected static function booted(): void
+    {
+        static::deleting(function (ProductImage $image): void {
+            if (is_string($image->path) && $image->path !== '') {
+                Storage::disk('public')->delete($image->path);
+            }
+        });
+    }
     protected function casts(): array
     {
         return ['is_primary' => 'boolean'];
@@ -24,9 +32,6 @@ class ProductImage extends Model
             return null;
         }
         if (! str_starts_with($path, 'products/')) {
-            return null;
-        }
-        if (! Storage::disk('public')->exists($path)) {
             return null;
         }
         return Storage::disk('public')->url($path);

@@ -25,7 +25,7 @@
                     <article class="prod-row">
                         <a class="prod-thumb" href="{{ $url }}" aria-label="{{ $product->name }}">
                             @if($imageUrl)
-                                <img src="{{ $imageUrl }}" alt="{{ $product->name }}">
+                                <img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="96" height="96" loading="lazy" decoding="async">
                             @else
                                 Фото скоро
                             @endif
@@ -34,10 +34,11 @@
                             <h3 class="prod-name">
                                 <a href="{{ $url }}">{{ $product->name }}</a>
                             </h3>
-                            @if($product->is_new || $product->is_exclusive)
+                            @if($product->is_new || $product->is_exclusive || $product->is_new_design)
                                 <div class="badges">
                                     @if($product->is_new)<span class="badge badge-new">Новинка</span>@endif
                                     @if($product->is_exclusive)<span class="badge badge-exclusive">Эксклюзив</span>@endif
+                                    @if($product->is_new_design)<span class="badge badge-new-design">Новый дизайн</span>@endif
                                 </div>
                             @endif
                             @if($packText)

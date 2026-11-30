@@ -43,7 +43,7 @@ class ProductsRelationManager extends RelationManager
                     ->boolean()
                     ->sortable(),
                 TextColumn::make('product_sort')
-                    ->label('Sort')
+                    ->label('Сортировка')
                     ->numeric()
                     ->getStateUsing(fn ($record): int|string|null => $record->sort)
                     ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('products.sort', $direction)),
@@ -66,7 +66,7 @@ class ProductsRelationManager extends RelationManager
                             ->label('Сделать основной категорией')
                             ->default(false),
                         TextInput::make('sort')
-                            ->label('Sort в категории')
+                            ->label('Сортировка в категории')
                             ->numeric()
                             ->default(0),
                     ]),

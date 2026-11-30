@@ -65,7 +65,8 @@ class CategoryIcons
             'stimulyatory' => 'root',
             'udobreniya' => 'drop',
             'novinki' => 'sun',
-            'sredstva-zashiti-rasteniy' => 'shield',
+            'sredstva-zashiti-rasteniy', 'sredstva-zashchity-rasteniy' => 'shield',
+            'zashita-ot-bitovyh-vrediteley', 'zashchita-ot-bytovyh-vrediteley' => 'bug',
             default => self::DEFAULT,
         };
     }

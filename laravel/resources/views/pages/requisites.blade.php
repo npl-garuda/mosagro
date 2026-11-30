@@ -51,7 +51,7 @@
         </div>
         <div class="legal-block">
             <div class="legal-k">Корреспондентский счёт</div>
-            <div class="legal-v">3010181014520000411</div>
+            <div class="legal-v">30101810145250000411</div>
         </div>
         <div class="legal-block">
             <div class="legal-k">БИК</div>

@@ -12,10 +12,11 @@
     @else
         <div class="placeholder card-image">Фото скоро</div>
     @endif
-    @if($product->is_new || $product->is_exclusive)
+    @if($product->is_new || $product->is_exclusive || $product->is_new_design)
         <div class="badges">
             @if($product->is_new)<span class="badge badge-new">Новинка</span>@endif
             @if($product->is_exclusive)<span class="badge badge-exclusive">Эксклюзив</span>@endif
+            @if($product->is_new_design)<span class="badge badge-new-design">Новый дизайн</span>@endif
         </div>
     @endif
     <h3>{{ $product->name }}</h3>

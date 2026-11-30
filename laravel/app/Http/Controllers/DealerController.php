@@ -4,6 +4,7 @@ use App\Http\Requests\StorePriceRequest;
 use App\Mail\DealerRequestMail;
 use App\Models\Lead;
 use App\Models\LeadRecipient;
+use App\Support\MailRetry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -44,7 +45,10 @@ class DealerController extends Controller
             $recipients = [config('mail.from.address')];
         }
         dispatch(function () use ($recipients, $lead) {
-            Mail::to($recipients)->send(new DealerRequestMail($lead));
+            MailRetry::send(
+                fn () => Mail::to($recipients)->send(new DealerRequestMail($lead)),
+                'dealer_request#'.$lead->id,
+            );
         })->afterResponse();
         return redirect()
             ->route('dealer.thanks')

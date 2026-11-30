@@ -64,7 +64,16 @@ trait SyncsProductCategories
         $paths = collect($raw['image_paths'] ?? [])
             ->filter(fn ($path) => is_string($path) && $path !== '')
             ->values();
-        $this->record->images()->delete();
+        $keep = $paths->all();
+        $oldPaths = $this->record->images()->pluck('path')->all();
+        \App\Models\ProductImage::withoutEvents(function () {
+            $this->record->images()->delete();
+        });
+        foreach (array_diff($oldPaths, $keep) as $orphan) {
+            if (is_string($orphan) && $orphan !== '') {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($orphan);
+            }
+        }
         foreach ($paths as $index => $path) {
             $this->record->images()->create([
                 'path' => $path,

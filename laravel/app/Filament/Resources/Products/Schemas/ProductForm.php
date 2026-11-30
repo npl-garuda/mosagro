@@ -124,7 +124,7 @@ class ProductForm
                         'required' => 'Выберите основную категорию.',
                     ])
                     ->columnSpanFull(),
-                Grid::make(3)->schema([
+                Grid::make(4)->schema([
                     Toggle::make('is_active')
                         ->label('Активен')
                         ->required(),
@@ -136,6 +136,10 @@ class ProductForm
                         ->label('Эксклюзив')
                         ->required()
                         ->helperText('Показывает бейдж «Эксклюзив» на сайте.'),
+                    Toggle::make('is_new_design')
+                        ->label('Новый дизайн')
+                        ->required()
+                        ->helperText('Показывает бейдж «Новый дизайн» на сайте.'),
                 ]),
                 TextInput::make('seo_title')
                     ->label('SEO title')

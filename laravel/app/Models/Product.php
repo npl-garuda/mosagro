@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 class Product extends Model
 {
-    protected $fillable = ['brand_id','name','slug','short_description','composition','application','image','is_new','is_exclusive','is_active','sort','seo_title','seo_description','seo_h1'];
+    protected $fillable = ['brand_id','name','slug','short_description','composition','application','image','is_new','is_exclusive','is_new_design','is_active','sort','seo_title','seo_description','seo_h1'];
     public function seoTitle(): string
     {
         return $this->seo_title ?: ($this->name.' оптом | МосАгро');
@@ -29,7 +29,17 @@ class Product extends Model
     }
     protected function casts(): array
     {
-        return ['is_new'=>'boolean','is_exclusive'=>'boolean','is_active'=>'boolean'];
+        return ['is_new'=>'boolean','is_exclusive'=>'boolean','is_new_design'=>'boolean','is_active'=>'boolean'];
+    }
+    protected static function booted(): void
+    {
+        static::deleting(function (Product $product): void {
+            $imagePaths = $product->images()->pluck('path')->all();
+            $product->images()->get()->each->delete();
+            if (is_string($product->image) && $product->image !== '' && ! in_array($product->image, $imagePaths, true)) {
+                Storage::disk('public')->delete($product->image);
+            }
+        });
     }
     public function brand(): BelongsTo
     {
@@ -44,9 +54,11 @@ class Product extends Model
     {
         return $this->hasMany(Packaging::class)->orderBy('sort');
     }
-    public function documents(): HasMany
+    public function documents(): BelongsToMany
     {
-        return $this->hasMany(Document::class)->orderBy('sort');
+        return $this->belongsToMany(Document::class, 'document_product')
+            ->orderBy('documents.sort')
+            ->orderBy('documents.id');
     }
     public function images(): HasMany
     {
@@ -113,9 +125,6 @@ class Product extends Model
             return null;
         }
         if (! str_starts_with($path, 'products/')) {
-            return null;
-        }
-        if (! Storage::disk('public')->exists($path)) {
             return null;
         }
         return Storage::disk('public')->url($path);

@@ -59,6 +59,9 @@ class SeoController extends Controller
             });
         DocumentSection::query()
             ->where('is_active', true)
+            ->where(function ($query): void {
+                $query->whereNull('external_url')->orWhere('external_url', '');
+            })
             ->orderBy('sort')
             ->orderBy('name')
             ->get()

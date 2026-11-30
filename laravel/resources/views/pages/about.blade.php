@@ -30,5 +30,4 @@
         </div>
     </div>
 </section>
-@include('partials.partners')
 @endsection

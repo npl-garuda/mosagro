@@ -4,6 +4,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 class DocumentForm
 {
     public static function configure(Schema $schema): Schema
@@ -27,7 +28,6 @@ class DocumentForm
                         'image/gif',
                         'image/bmp',
                         'image/tiff',
-                        'image/svg+xml',
                         'image/heic',
                         'image/heif',
                     ])
@@ -35,19 +35,26 @@ class DocumentForm
                     ->required()
                     ->downloadable()
                     ->openable()
-                    ->helperText('PDF или изображение (JPEG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC). До 20 МБ.'),
+                    ->helperText('PDF или изображение (JPEG, PNG, WebP, GIF, BMP, TIFF, HEIC). До 20 МБ. SVG не принимается.'),
                 Select::make('document_section_id')
                     ->label('Раздел на сайте')
                     ->helperText('Категория в /documents (МосАгро, HB-101…).')
                     ->relationship('section', 'name')
                     ->searchable()
                     ->preload(),
-                Select::make('product_id')
-                    ->label('Препарат (товар)')
-                    ->helperText('На странице раздела документы группируются по препарату. Укажите товар, чтобы файл попал в блок «Травостоп био», «Абига-пик» и т.п.')
-                    ->relationship('product', 'name')
+                Select::make('products')
+                    ->label('Препараты (товары)')
+                    ->helperText('Можно выбрать несколько позиций - один файл появится в карточках всех выбранных товаров (удобно для комплектов).')
+                    ->relationship(
+                        name: 'products',
+                        titleAttribute: 'name',
+                        modifyQueryUsing: fn (Builder $query) => $query
+                            ->orderBy('name'),
+                    )
+                    ->multiple()
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->columnSpanFull(),
                 TextInput::make('sort')
                     ->label('Сортировка')
                     ->required()

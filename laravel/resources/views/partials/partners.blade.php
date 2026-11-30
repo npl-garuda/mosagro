@@ -1,12 +1,31 @@
-<section class="section partners-section" aria-label="Партнёры">
+@if($partnerBrands->isNotEmpty())
+<section class="section partners-section" aria-label="Наши партнеры">
     <div class="wrap">
-        <div class="partners-row">
-            <div class="partner-item" title="Август"><img src="{{ asset('images/partners/avgust.png') }}" alt="Август"></div>
-            <div class="partner-item" title="Арнест"><img src="{{ asset('images/partners/arnest.png') }}" alt="Арнест"></div>
-            <div class="partner-item" title="Bona Forte"><img src="{{ asset('images/partners/bona-forte.png') }}" alt="Bona Forte"></div>
-            <div class="partner-item" title="Техноэкспорт"><img src="{{ asset('images/partners/tehnoeksport.png') }}" alt="Техноэкспорт"></div>
-            <div class="partner-item" title="Vista"><img src="{{ asset('images/partners/vista.png') }}" alt="Vista"></div>
-            <div class="partner-item" title="Зелёная аптека садовода"><img src="{{ asset('images/partners/zelenaya-apteka.png') }}" alt="Зелёная аптека садовода"></div>
+        <h2>Наши партнеры</h2>
+        <div class="partners-slider" data-partners-slider>
+            <div class="partners-viewport" data-partners-viewport>
+                <div class="partners-track" data-partners-track>
+                    @foreach($partnerBrands as $partner)
+                        @if($logoUrl = $partner->logoUrl())
+                            @if($partner->url)
+                                <a class="partner-item" href="{{ $partner->url }}" title="{{ $partner->name }}" target="_blank" rel="noopener noreferrer">
+                                    <img src="{{ $logoUrl }}" alt="{{ $partner->name }}" width="120" height="48" loading="lazy" decoding="async">
+                                </a>
+                            @else
+                                <div class="partner-item" title="{{ $partner->name }}">
+                                    <img src="{{ $logoUrl }}" alt="{{ $partner->name }}" width="120" height="48" loading="lazy" decoding="async">
+                                </div>
+                            @endif
+                        @endif
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 </section>
+@once
+@push('scripts')
+<script src="{{ asset('js/partners.js') }}?v={{ @filemtime(public_path('js/partners.js')) ?: '1' }}"></script>
+@endpush
+@endonce
+@endif

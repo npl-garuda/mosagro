@@ -10,21 +10,22 @@ class DocumentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['products.brand', 'section']))
             ->columns([
-                TextColumn::make('product.name')
-                    ->label('Товар')
+                TextColumn::make('products.name')
+                    ->label('Товары')
+                    ->badge()
                     ->searchable()
-                    ->sortable()
                     ->placeholder('-'),
                 TextColumn::make('title')
                     ->label('Название документа')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('product.brand.name')
-                    ->label('Бренд')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('-'),
+                TextColumn::make('products.brand.name')
+                    ->label('Бренды')
+                    ->badge()
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Дата загрузки')
                     ->dateTime('d.m.Y H:i')

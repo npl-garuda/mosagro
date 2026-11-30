@@ -11,6 +11,7 @@ class PartnerBrandForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label('Название')
                     ->required()
                     ->maxLength(255),
                 FileUpload::make('logo')
@@ -20,18 +21,25 @@ class PartnerBrandForm
                     ->visibility('public')
                     ->image()
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                    ->maxSize(2048)
-                    ->helperText('Публичный логотип на витрине. JPEG/PNG/WebP, до 2 МБ.'),
+                    ->maxSize(5120)
+                    ->required()
+                    ->downloadable()
+                    ->openable()
+                    ->helperText('JPEG/PNG/WebP, до 5 МБ. На витрине в слайдере партнёров.'),
                 TextInput::make('url')
                     ->label('Сайт бренда')
                     ->url()
                     ->maxLength(2048)
-                    ->helperText('Только http/https.'),
+                    ->helperText('Необязательно. Только http/https.'),
                 TextInput::make('sort')
+                    ->label('Порядок')
                     ->required()
                     ->numeric()
-                    ->default(0),
+                    ->default(0)
+                    ->helperText('Меньше число - раньше в слайдере. Можно также перетаскивать в списке.'),
                 Toggle::make('is_active')
+                    ->label('Показывать на сайте')
+                    ->default(true)
                     ->required(),
             ]);
     }

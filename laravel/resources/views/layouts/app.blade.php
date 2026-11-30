@@ -6,16 +6,13 @@
     @include('partials.seo-head')
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ @filemtime(public_path('css/site.css')) ?: '1' }}">
 </head>
 <body class="@yield('body_class')">
 <header class="site-header">
     <div class="wrap header-inner">
         <a class="brand" href="{{ route('home') }}">
-            <img src="{{ asset('images/logo.png') }}" alt="МосАгро" width="176" height="82">
+            <img src="{{ asset('images/logo.png') }}?v={{ @filemtime(public_path('images/logo.png')) ?: '1' }}" alt="МосАгро" width="120" height="48">
         </a>
         <nav class="nav nav-desktop" aria-label="Основное меню">
             <a href="{{ route('about') }}">О компании</a>
@@ -32,7 +29,7 @@
 <div class="mobile-sheet" id="mobile-menu" hidden data-mobile-menu>
     <div class="mobile-sheet-bar">
         <a class="brand" href="{{ route('home') }}">
-            <img src="{{ asset('images/logo.png') }}" alt="МосАгро" width="176" height="82">
+            <img src="{{ asset('images/logo.png') }}?v={{ @filemtime(public_path('images/logo.png')) ?: '1' }}" alt="МосАгро" width="120" height="48">
         </a>
         <button type="button" class="menu-close" aria-label="Закрыть меню" data-menu-close>&times;</button>
     </div>
@@ -48,16 +45,17 @@
 <main>
     @yield('content')
 </main>
+@include('partials.partners')
 <footer class="site-footer">
     <div class="wrap">
         <div class="footer-top">
             <a class="footer-brand" href="{{ route('home') }}">
-                <img class="footer-logo" src="{{ asset('images/logo.png') }}" alt="МосАгро" width="176" height="82">
+                <img class="footer-logo" src="{{ asset('images/logo.png') }}?v={{ @filemtime(public_path('images/logo.png')) ?: '1' }}" alt="МосАгро" width="120" height="48">
             </a>
             <a class="footer-dealer" href="{{ route('dealer.create') }}">Стать дилером</a>
             <div class="footer-meta">
                 <a href="mailto:sales@mos-agro.ru">sales@mos-agro.ru</a><br>
-                Москва, м. Свиблово, проезд Нансена, 1
+                г. Москва, п-д Нансена д. 1, помещение 6/5
             </div>
         </div>
         <div class="footer-bottom">

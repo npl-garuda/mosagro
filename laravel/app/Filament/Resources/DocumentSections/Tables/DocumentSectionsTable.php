@@ -21,6 +21,12 @@ class DocumentSectionsTable
                 TextColumn::make('slug')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('external_url')
+                    ->label('Внешняя ссылка')
+                    ->placeholder('-')
+                    ->limit(40)
+                    ->toggleable()
+                    ->sortable(),
                 TextColumn::make('brand.name')
                     ->searchable()
                     ->sortable(),

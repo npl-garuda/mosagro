@@ -20,3 +20,4 @@ laravel/database/*.sqlite
 laravel/public/storage
 laravel/bootstrap/cache/*.php
 laravel/bootstrap/cache/filament/
+backups/

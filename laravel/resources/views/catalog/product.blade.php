@@ -4,7 +4,6 @@
     $imageUrl = $gallery->first();
     $packs = $product->packagings->pluck('name')->filter()->values();
     $docs = $product->documents;
-    $docLabels = $docs->pluck('title')->filter()->values();
     $productUrl = url()->current();
     $categoryLabel = ($category->slug ?? null) === 'all' ? null : ($category->seoH1() ?? $category->name);
 @endphp
@@ -54,7 +53,7 @@
                                 aria-label="Фото {{ $index + 1 }}"
                                 aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
                             >
-                                <img src="{{ $thumbUrl }}" alt="{{ $product->seoH1() }} - фото {{ $index + 1 }}">
+                                <img src="{{ $thumbUrl }}" alt="{{ $product->seoH1() }} - фото {{ $index + 1 }}" width="64" height="64" loading="lazy" decoding="async">
                             </button>
                         @endforeach
                     </div>
@@ -62,10 +61,11 @@
             </div>
             <div class="product-info">
                 <h1>{{ $product->seoH1() }}</h1>
-                @if($product->is_new || $product->is_exclusive)
+                @if($product->is_new || $product->is_exclusive || $product->is_new_design)
                     <div class="badges">
                         @if($product->is_new)<span class="badge badge-new">Новинка</span>@endif
                         @if($product->is_exclusive)<span class="badge badge-exclusive">Эксклюзив</span>@endif
+                        @if($product->is_new_design)<span class="badge badge-new-design">Новый дизайн</span>@endif
                     </div>
                 @endif
                 <div class="product-meta">
@@ -82,9 +82,6 @@
                     @endif
                     @if($packs->isNotEmpty())
                         <p class="product-meta-line"><b>Фасовки:</b> {{ $packs->implode(' · ') }}</p>
-                    @endif
-                    @if($docLabels->isNotEmpty())
-                        <p class="product-meta-line"><b>Документы:</b> {{ $docLabels->implode(' · ') }}</p>
                     @endif
                 </div>
                 <div class="product-tabs" id="documents" role="tablist" aria-label="Разделы карточки">
@@ -161,7 +158,7 @@
                         <a class="related-card" href="{{ $itemUrl ?? route('catalog.index') }}">
                             <div class="related-ph">
                                 @if($itemImage)
-                                    <img src="{{ $itemImage }}" alt="{{ $item->name }}">
+                                    <img src="{{ $itemImage }}" alt="{{ $item->name }}" width="160" height="160" loading="lazy" decoding="async">
                                 @else
                                     Фото скоро
                                 @endif

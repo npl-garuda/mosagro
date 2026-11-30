@@ -1,6 +1,8 @@
-# Staging / ops (МосАгро)
+# Ops / прод (МосАгро)
 
-Статус на **2026-10-22**. Секреты - только в `docs/credentials.local.md` (не в git).
+Статус на **2026-11-30**. Секреты - только в `docs/credentials.local.md` (не в git).
+
+Прод: https://mos-agro.ru · cutover DNS 2026-11-29 · чеклист: `docs/release-checklist.md`.
 
 ## Репозиторий и код
 
@@ -13,7 +15,7 @@
 - Дизайн/вёрстка-эталон: `design_v3/`, `layout/` (не смешивать с runtime)
 - `docs/credentials.local.md`, `.env`, бэкапы drawio - в `.gitignore`
 
-### Снять движок со staging в git
+### Снять движок с VPS в git
 
 ```bash
 rsync -avz --delete \
@@ -26,7 +28,7 @@ rsync -avz --delete \
   root@87.242.65.116:/var/www/mosagro/ laravel/
 ```
 
-### Деплой `laravel/` на staging
+### Деплой `laravel/` на прод
 
 ```bash
 rsync -avz -e 'ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes' \
@@ -41,6 +43,8 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 
 После смены `.env` на сервере всегда: `php artisan config:cache`.
 
+Правило Cursor: после правок в `laravel/` сразу деплоить (см. `.cursor/rules/deploy-to-prod.mdc`).
+
 ### Git push
 
 - Remote: `https://github.com/npl-garuda/mosagro.git` (через `gh` auth)
@@ -52,21 +56,27 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 | IP | `87.242.65.116` |
 | SSH | порт **4222**, только ключ |
 | ОС | Ubuntu 26.04, ~1.5 ГБ RAM + swap 2 ГБ |
-| UFW | allow `4222`, `80`; HTTPS (**443**) пока нет |
+| UFW | allow `4222`, `80`, `443` |
 | Стек | Nginx 1.28, PHP 8.5-FPM, MySQL 8.4 (127.0.0.1), Composer 2.9 |
 | App | Laravel **13** + Filament **4** |
 | Docroot | `/var/www/mosagro/public` |
+| SSL | Let's Encrypt `/etc/letsencrypt/live/mos-agro.ru/` (до 2027-02-27) |
+| Nginx site | `/etc/nginx/sites-enabled/mosagro` |
 
-Старый сайт на shared Masterhost **не трогать** до DNS cutover.
+Каноникал: `mos-agro.ru`. `www` и HTTP → `301 https://mos-agro.ru`. Техдоступ по IP остаётся на `:80` без SSL.
 
-## Laravel `.env` (staging)
+Старый shared Masterhost после cutover не обслуживает домен; не трогать без отдельного решения о выводе из эксплуатации.
+
+## Laravel `.env` (прод)
 
 - `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=error`
-- `APP_URL=http://87.242.65.116`
+- `APP_URL=https://mos-agro.ru`
+- `SESSION_SECURE_COOKIE=true`
 - `APP_LOCALE=ru`
 - `QUEUE_CONNECTION=sync`
 - `MAIL_SCHEME=smtps` + SMTP Mastermail `:465`
 - `SESSION_DRIVER=database`
+- `YANDEX_METRIKA_ID` - пока не задан (подключается в `partials/metrika`)
 
 Права `.env`: `chown root:www-data` + `chmod 640`.
 
@@ -80,7 +90,7 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 
 - Категории и товары из админки; фильтры-чипы + живой поиск по названию
 - Несколько фото товара (`product_images`); первое = основное; на карточке слайдер + миниатюры
-- Бейджи «Новинка» / «Эксклюзив» только от флагов `is_new` / `is_exclusive`
+- Бейджи «Новинка» / «Эксклюзив» / «Новый дизайн» от флагов `is_new` / `is_exclusive` / `is_new_design`
 - `/exclusive` - товары с **основной** категорией `floora`; кнопка «Смотреть в каталоге» → `/catalog/floora`
 
 ### Формы
@@ -98,30 +108,34 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 ### Медиа
 
 - `php artisan storage:link` → `/storage/...`
-- Товары: `products/`; документы: `documents/`; публичные файлы сайта: `public/files/`, `public/images/`
+- Товары: `products/`; документы: `documents/`; партнёры: `partners/`; публичные файлы сайта: `public/files/`, `public/images/`
+- Логотип витрины: `public/images/logo.png` (цветной и в шапке, и в подвале)
 
 ## Админка Filament
 
-- URL: `/admin`
-- CRUD: бренды, категории, товары (+ категории/primary, галерея, флаги), фасовки, разделы/документы, партнёры, заявки, получатели
+- URL: `/admin` (noindex)
+- CRUD: бренды, категории, товары (+ категории/primary, галерея, флаги, seo_*), фасовки, разделы/документы, партнёры, заявки, получатели, администраторы
 - Заявки: список RU, сортировка `created_at desc`; статусы вручную: Новая / В работе / Закрыта; создание из админки выключено
-- Партнёры в админке пока **не** связаны с полосой на главной (там hardcoded SVG)
+- Партнёры: активные с лого → полоса «Наши партнеры» на витрине (слайдер)
 - Виджет «Заявки сегодня» - счётчик с 00:00 Europe/Moscow
-- Логин: `admin@mos-agro.ru` (пароль в credentials)
+- Доступ: `canAccessPanel()` = `true` для любой учётки из `users` (Система → Администраторы)
+- Основной логин: `admin@mos-agro.ru` (пароль в credentials)
 
 ## Безопасность
 
-Аудит staging **2026-10-22**: критических уязвимостей (RCE / открытая БД / утечка `.env`) не найдено. Главный риск до прода - админка по HTTP без `Secure`-cookie.
+Сделано на проде (2026-11-29…30):
+- HTTPS + `SESSION_SECURE_COOKIE=true`
+- `APP_DEBUG=false`, throttle форм, `.env` 640, `FilamentUser`
+- storage без исполнения PHP; SSH только ключ; UFW 4222+80+443; MySQL localhost
+- `server_tokens off`; заголовки `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`
+- fail2ban jail `sshd` (порт 4222)
 
-Сделано: `APP_DEBUG=false`, throttle форм, `.env` 640, `FilamentUser`, storage без исполнения PHP, SSH только ключ, UFW 4222+80, MySQL localhost.
-
-**Перед релизом (обязательно закрыть):**
-1. HTTPS + `SESSION_SECURE_COOKIE=true` + HSTS
-2. `composer update` по `composer audit` (Livewire/Filament, commonmark, guzzle и др.)
-3. Смена пароля админа; по желанию ограничить `/admin` (IP / VPN / basic auth)
-4. fail2ban (SSH); догнать OS updates; security headers; `server_tokens off`; `expose_php=Off`
-5. Ужесточить `canAccessPanel()` (не всегда `true`)
-6. CAPTCHA на формах - по желанию
+**Ещё открыто:**
+1. HSTS - после наблюдения 24–48 ч (см. `docs/release-checklist.md`)
+2. `composer audit` / обновления по advisory - по графику
+3. `expose_php=Off` в PHP-FPM
+4. CAPTCHA на формах - по желанию
+5. IP allowlist для `/admin` - решено не включать
 
 ## Почта
 
@@ -132,13 +146,13 @@ ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
 
 Рабочий документ: `docs/seo.md`. На движке: `/robots.txt`, `/sitemap.xml`, canonical/OG/JSON-LD, noindex admin/thanks, поля `seo_*` у товаров/категорий.
 
-Cutover: чеклист в `docs/seo.md`; nginx-образец `docs/nginx-cutover.example.conf`; 301 - `laravel/config/legacy_redirects.php`; Метрика - `YANDEX_METRIKA_ID` в `.env`.
+Cutover: чеклист в `docs/seo.md` + `docs/release-checklist.md`; nginx-образец `docs/nginx-cutover.example.conf`; 301 - `laravel/config/legacy_redirects.php`; Метрика - `YANDEX_METRIKA_ID` в `.env` (ожидает номер).
 
-**Документы на сайте:** в разделе (МосАгро и т.п.) PDF группируются по полю «Препарат (товар)» у документа. После rsync: `chown -R www-data:www-data storage` (иначе падают загрузки Livewire).
+**Документы на сайте:** в разделе PDF группируются по полю «Препарат (товар)» у документа. После rsync: `chown -R www-data:www-data storage` (иначе падают загрузки Livewire).
 
 ## Что дальше
 
-1. SEO волны 2–4: контент каталога, cutover (домен/HTTPS/Вебмастер/Метрика), мониторинг
-2. Полный каталог от заказчика; контент Floora (фото, документы раздела)
-3. Партнёры с админки на витрину
-4. Домен, SSL, DNS cutover + security checklist перед релизом
+1. Наблюдение cutover → HSTS
+2. Метрика + Вебмастер/GSC
+3. Полный каталог от заказчика; контент Floora (фото, документы раздела)
+4. SEO волна 4 - мониторинг

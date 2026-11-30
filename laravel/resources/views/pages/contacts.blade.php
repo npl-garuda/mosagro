@@ -22,9 +22,7 @@
             <a class="btn" href="{{ route('price.create') }}">Запросить прайс лист</a>
         </div>
         <div class="contact-map" aria-label="Карта: МосАгро, проезд Нансена, 1">
-            <a class="contact-map-credit" href="https://yandex.ru/maps/org/mosagro/156859480460/?utm_medium=mapframe&utm_source=maps" target="_blank" rel="noopener noreferrer">МосАгро</a>
-            <a class="contact-map-credit" href="https://yandex.ru/maps/213/moscow/category/plant_protection_products/184107008/?utm_medium=mapframe&utm_source=maps" target="_blank" rel="noopener noreferrer">Средства защиты растений в Москве</a>
-            <iframe src="https://yandex.ru/map-widget/v1/?ll=37.653540%2C55.848637&mode=search&oid=156859480460&ol=biz&z=15.78" title="Карта МосАгро на Яндекс Картах" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A9efef1be9ca7f502ecc617ff4c5d0ef515810bc5f58a6c1ea1ff97c8abb20b38&amp;source=constructor" title="Карта МосАгро на Яндекс Картах" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </div>
 </section>

@@ -1,14 +1,12 @@
 <?php
-
 namespace App\Filament\Resources\Categories\Schemas;
-
 use App\Support\CategoryIcons;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-
+use Illuminate\Validation\Rule;
 class CategoryForm
 {
     public static function configure(Schema $schema): Schema
@@ -20,7 +18,16 @@ class CategoryForm
                     ->required(),
                 TextInput::make('slug')
                     ->label('ЧПУ (slug)')
-                    ->required(),
+                    ->required()
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true)
+                    ->rules([
+                        Rule::notIn(['all']),
+                    ])
+                    ->validationMessages([
+                        'unique' => 'Категория с таким ЧПУ уже есть.',
+                        'not_in' => 'Slug «all» зарезервирован.',
+                    ]),
                 TextInput::make('sort')
                     ->label('Сортировка')
                     ->required()

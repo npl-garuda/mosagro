@@ -16,7 +16,7 @@ class LeadRecipientsTable
         return $table
             ->columns([
                 TextColumn::make('email')
-                    ->label('Email address')
+                    ->label('Email')
                     ->searchable()
                     ->sortable(),
                 IconColumn::make('is_active')

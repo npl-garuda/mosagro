@@ -7,9 +7,21 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PriceController;
 use App\Http\Controllers\SeoController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
-Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
-Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+$seoWithoutSession = [
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+];
+Route::get('/robots.txt', [SeoController::class, 'robots'])
+    ->withoutMiddleware($seoWithoutSession)
+    ->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])
+    ->withoutMiddleware($seoWithoutSession)
+    ->name('seo.sitemap');
 foreach (config('legacy_redirects.paths', []) as $from => $to) {
     Route::redirect($from, $to, 301);
 }

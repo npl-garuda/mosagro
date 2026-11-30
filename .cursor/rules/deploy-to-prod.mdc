@@ -1,0 +1,25 @@
+---
+description: После правок сайта сразу деплоить на VPS (прод/staging МосАгро)
+alwaysApply: true
+---
+# Деплой на прод
+
+После любых правок в `laravel/` (views, CSS, PHP, миграции и т.п.), которые должны появиться на сайте, сразу деплоить на VPS без ожидания отдельной просьбы.
+
+Процедура - из `docs/ops.md` (раздел «Деплой laravel/ на прод»):
+
+```bash
+rsync -avz -e 'ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes' \
+  --exclude '.env' --exclude 'vendor/' --exclude 'node_modules/' \
+  --exclude 'storage/logs/*' --exclude 'storage/framework/cache/data/' \
+  --exclude 'storage/framework/sessions/*' --exclude 'storage/framework/views/*' \
+  --exclude 'bootstrap/cache/*.php' --exclude 'public/storage' \
+  laravel/ root@87.242.65.116:/var/www/mosagro/
+ssh -p 4222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@87.242.65.116 \
+  'cd /var/www/mosagro && php artisan migrate --force && php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache'
+```
+
+- Не трогать `.env` и `vendor/` на сервере.
+- Если миграций нет - `migrate --force` всё равно безопасен; после view/CSS достаточно clear + cache.
+- Коротко сообщить пользователю, что выкатил на прод.
+- Не путать с Masterhost: старый shared-хостинг не трогать.

@@ -13,7 +13,7 @@ class LeadRecipientForm
         return $schema
             ->components([
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label('Email')
                     ->email()
                     ->required(),
                 Toggle::make('is_active')

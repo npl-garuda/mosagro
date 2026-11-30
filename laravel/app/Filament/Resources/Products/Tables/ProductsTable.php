@@ -42,6 +42,10 @@ class ProductsTable
                 IconColumn::make('is_exclusive')
                     ->boolean()
                     ->sortable(),
+                IconColumn::make('is_new_design')
+                    ->label('Новый дизайн')
+                    ->boolean()
+                    ->sortable(),
                 IconColumn::make('is_active')
                     ->boolean()
                     ->sortable(),
